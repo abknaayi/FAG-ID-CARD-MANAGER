@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#174b6b">
+
+  <title>FAG of JIBWIS | ID Form Manager</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand-mark">FAG</div>
+
+  <div>
+    <h1>FAG of JIBWIS</h1>
+    <p>National ID Form Manager</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ADMIN LOGIN -->
+
+  <section id="loginView" class="card login-card">
+
+    <h2>Administrator Login</h2>
+
+    <p class="muted">
+      Sign in with your authorized administrator account.
+    </p>
+
+    <form id="loginForm">
+
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" class="primary full">
+        Sign in
+      </button>
+
+    </form>
+
+    <p id="loginMessage" class="message"></p>
+
+  </section>
+
+
+  <!-- ADMIN DASHBOARD -->
+
+  <section id="appView" class="hidden">
+
+    <div class="welcome-row">
+
+      <div>
+        <h2>Administrator Dashboard</h2>
+        <p class="muted">
+          Manage FAG of JIBWIS member ID records.
+        </p>
+      </div>
+
+      <button id="logoutBtn" class="secondary">
+        Log out
+      </button>
+
+    </div>
+
+
+    <!-- MEMBER REGISTRATION -->
+
+    <section id="formCard" class="card">
+
+      <div class="section-heading">
+
+        <div>
+          <h2 id="formHeading">
+            New member registration
+          </h2>
+
+          <p class="muted">
+            Passport photograph upload is currently disabled.
+          </p>
+        </div>
+
+      </div>
+
+
+      <form id="memberForm">
+
+        <div class="form-grid">
+
+          <div>
+            <label>Form number *</label>
+            <input name="formNo" id="formNo" required>
+          </div>
+
+          <div>
+            <label>ID card number *</label>
+            <input name="idCardNo" id="idCardNo" required>
+          </div>
+
+          <div class="wide">
+            <label>Full name *</label>
+            <input name="fullName" id="fullName" required>
+          </div>
+
+          <div>
+            <label>Rank *</label>
+            <input name="rank" id="rank" required>
+          </div>
+
+          <div>
+            <label>Detachment *</label>
+            <input name="detachment" id="detachment" required>
+          </div>
+
+          <div>
+            <label>Division *</label>
+            <input name="division" id="division"
+              value="Bida Division" required>
+          </div>
+
+          <div>
+            <label>State *</label>
+            <input name="state" id="state"
+              value="Niger State" required>
+          </div>
+
+          <div>
+            <label>Nationality *</label>
+            <input name="nationality" id="nationality"
+              value="Nigerian" required>
+          </div>
+
+          <div>
+            <label>Phone number *</label>
+            <input
+              name="phone"
+              id="phone"
+              inputmode="numeric"
+              maxlength="11"
+              pattern="[0-9]{11}"
+              placeholder="11 digits"
+              required
+            >
+          </div>
+
+          <div>
+            <label>Occupation *</label>
+            <input name="occupation" id="occupation" required>
+          </div>
+
+          <div>
+            <label>Date of birth *</label>
+            <input name="dob" id="dob" type="date" required>
+          </div>
+
+          <div>
+            <label>Blood group *</label>
+
+            <select name="bloodGroup" id="bloodGroup" required>
+              <option value="">Select blood group</option>
+              <option>A+</option>
+              <option>A-</option>
+              <option>B+</option>
+              <option>B-</option>
+              <option>AB+</option>
+              <option>AB-</option>
+              <option>O+</option>
+              <option>O-</option>
+            </select>
+          </div>
+
+          <div>
+            <label>NIN number (optional)</label>
+            <input
+              name="nin"
+              id="nin"
+              inputmode="numeric"
+              maxlength="11"
+            >
+          </div>
+
+          <div>
+            <label>Voters card number (optional)</label>
+            <input name="votersCard" id="votersCard">
+          </div>
+
+        </div>
+
+        <div class="photo-note">
+          Passport photograph: left blank on the exported form for now.
+        </div>
+
+        <div class="actions">
+
+          <button id="saveBtn" type="submit" class="primary">
+            Save member
+          </button>
+
+          <button id="cancelBtn" type="button" class="secondary">
+            Cancel
+          </button>
+
+        </div>
+
+        <p id="formMessage" class="message"></p>
+
+      </form>
+
+    </section>
+
+
+    <!-- REGISTERED MEMBERS -->
+
+    <section class="card">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Registered members</h2>
+
+          <p class="muted">
+            Search, edit, delete or export a saved member's ID form.
+          </p>
+        </div>
+
+        <button id="newBtn" class="primary">
+          + New member
+        </button>
+
+      </div>
+
+      <input
+        id="searchInput"
+        class="search"
+        type="search"
+        placeholder="Search name, form no. or ID card no."
+      >
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Full name</th>
+              <th>ID card no.</th>
+              <th>Division</th>
+              <th>Phone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="membersBody">
+            <tr>
+              <td colspan="5">
+                Sign in to load members.
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </section>
+
+</main>
+
+<footer>
+  FAG of JIBWIS · Member ID Form Manager
+</footer>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
