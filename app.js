@@ -34,17 +34,17 @@ import {
 // Do not create a new Firebase project.
 
 const firebaseConfig = {
-  apiKey: "YOUR_EXISTING_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDE4EBEQfs5IvGHFfvsJ7IwaCPkWHXjbBw",
+  authDomain: "fag-id.firebaseapp.com",
+  projectId: "fag-id",
+  storageBucket: "fag-id.firebasestorage.app",
+  messagingSenderId: "972767913044",
+  appId: "1:972767913044:web:addb5ba0c5e3424164b9c1"
 };
 
 
 // Administrator UID from Firebase Authentication
-const ADMIN_UID = "YOUR_ADMIN_UID";
+const ADMIN_UID = "8rnFo3LAQJN62zWfQ6TCsyTq63T2";
 
 
 // ======================================
