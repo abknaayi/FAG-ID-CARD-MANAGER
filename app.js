@@ -670,112 +670,207 @@ $("#membersBody").addEventListener(
 );
 
 
-// ======================================
-// 15. EXPORT ID FORM
+/// ======================================
+// 15. EXPORT PROFESSIONALLY GENERATED ID FORM
 // ======================================
 
 async function exportForm(member) {
 
-  const template = new Image();
-
-  template.src = "assets/id-form-template.png";
-
-  await new Promise((resolve, reject) => {
-
-    template.onload = resolve;
-
-    template.onerror = () => reject(
-      new Error("ID form template image not found.")
-    );
-
-  });
-
   const canvas = document.createElement("canvas");
 
-  canvas.width = template.naturalWidth;
-
-  canvas.height = template.naturalHeight;
+  canvas.width = 1200;
+  canvas.height = 1600;
 
   const ctx = canvas.getContext("2d");
 
   if (!ctx) {
-
     throw new Error("Could not create export canvas.");
-
   }
 
-  ctx.drawImage(template, 0, 0);
+  // Background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 1200, 1600);
 
-  // Coordinates use a 1186 x 1536 reference canvas.
-  // They are scaled to the actual uploaded image size.
+  // Outer border
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(25, 25, 1150, 1550);
 
-  const sx = canvas.width / 1186;
-  const sy = canvas.height / 1536;
+  ctx.strokeStyle = "#c6a45c";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, 1124, 1524);
 
-  function write(text, x, y, size = 25) {
+  // Text helper
+  function text(value, x, y, size = 27, bold = false) {
 
-    ctx.font = `${size * sy}px Georgia, serif`;
+    ctx.font = `${bold ? "bold" : "normal"} ${size}px Arial`;
 
-    ctx.fillStyle = "#111";
+    ctx.fillStyle = "#172b42";
 
     ctx.textAlign = "left";
 
     ctx.textBaseline = "middle";
 
     ctx.fillText(
-      String(text || ""),
-      x * sx,
-      y * sy
+      String(value || ""),
+      x,
+      y,
+      650
     );
+  }
+
+  // Centered text
+  function centerText(value, x, y, size, color, bold = false) {
+
+    ctx.font = `${bold ? "bold" : "normal"} ${size}px Arial`;
+
+    ctx.fillStyle = color;
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(String(value), x, y);
+  }
+
+  // Header
+  centerText(
+    "FAG OF JIBWIS",
+    600,
+    105,
+    64,
+    "#173b63",
+    true
+  );
+
+  centerText(
+    "NATIONAL ID CARD FORM",
+    600,
+    165,
+    34,
+    "#a17b35",
+    true
+  );
+
+  ctx.strokeStyle = "#c6a45c";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(100, 215);
+  ctx.lineTo(1100, 215);
+  ctx.stroke();
+
+  // Passport placeholder
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(75, 260, 245, 290);
+
+  centerText(
+    "PASSPORT",
+    197,
+    390,
+    27,
+    "#173b63",
+    true
+  );
+
+  // Form numbers
+  text("FORM NO.", 390, 285, 27, true);
+  text(member.formNo, 600, 285, 29);
+
+  text("ID CARD NO.", 390, 365, 27, true);
+  text(member.idCardNo, 600, 365, 29);
+
+  // Separator
+  ctx.strokeStyle = "#d6dce3";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(75, 590);
+  ctx.lineTo(1125, 590);
+  ctx.stroke();
+
+  // Field helper
+  function field(label, value, y) {
+
+    text(label, 90, y, 25, true);
+
+    ctx.strokeStyle = "#8c9aaa";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(380, y + 27);
+    ctx.lineTo(1100, y + 27);
+    ctx.stroke();
+
+    ctx.font = "normal 26px Arial";
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+      String(value || ""),
+      390,
+      y,
+      690
+    );
+  }
+
+  // Member information
+  field("FULL NAME:", member.fullName, 640);
+
+  field("RANK:", member.rank, 720);
+
+  field("DETACHMENT:", member.detachment, 800);
+
+  field("DIVISION:", member.division, 880);
+
+  field("STATE:", member.state, 960);
+
+  field("NATIONALITY:", member.nationality, 1040);
+
+  field("OCCUPATION:", member.occupation, 1200);
+
+  field("VOTERS CARD NO.:", member.votersCard, 1460);
+
+  // Phone number
+  text("PHONE NUMBER:", 90, 1120, 25, true);
+
+  function drawBoxes(value, x, y, count, boxWidth, boxHeight) {
+
+    const digits = String(value || "")
+      .replace(/\D/g, "")
+      .slice(0, count);
+
+    ctx.strokeStyle = "#173b63";
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < count; i++) {
+
+      const bx = x + i * boxWidth;
+
+      ctx.strokeRect(bx, y, boxWidth, boxHeight);
+
+      if (digits[i]) {
+
+        centerText(
+          digits[i],
+          bx + boxWidth / 2,
+          y + boxHeight / 2,
+          24,
+          "#111111"
+        );
+
+      }
+
+    }
 
   }
 
-  // Form number
-  write(member.formNo, 515, 275, 24);
+  drawBoxes(member.phone, 390, 1085, 11, 55, 55);
 
-  // ID card number
-  write(member.idCardNo, 550, 373, 24);
-
-  // Member information
-  write(member.fullName, 340, 496);
-
-  write(member.rank, 260, 563);
-
-  write(member.detachment, 380, 631);
-
-  write(member.division, 285, 699);
-
-  write(member.state, 260, 766);
-
-  write(member.nationality, 365, 833);
-
-
-  // PHONE NUMBER: 11 boxes
-
-  const phone = String(member.phone || "")
-    .replace(/\D/g, "")
-    .slice(0, 11);
-
-  ctx.font = `${25 * sy}px Georgia, serif`;
-
-  ctx.textAlign = "center";
-
-  phone.split("").forEach((digit, index) => {
-
-    ctx.fillText(
-      digit,
-      (335 + index * 39) * sx,
-      884 * sy
-    );
-
-  });
-
-
-  // Occupation
-  write(member.occupation, 355, 970);
-
-
-  // DATE OF BIRTH: DDMMYYYY
+  // Date of birth
+  text("DATE OF BIRTH:", 90, 1290, 25, true);
 
   const parts = String(member.dob || "").split("-");
 
@@ -783,52 +878,548 @@ async function exportForm(member) {
     ? parts[2] + parts[1] + parts[0]
     : "";
 
-  ctx.textAlign = "center";
-
-  ctx.font = `${25 * sy}px Georgia, serif`;
-
-  dob.split("").forEach((digit, index) => {
-
-    ctx.fillText(
-      digit,
-      (444 + index * 40) * sx,
-      1022 * sy
-    );
-
-  });
-
+  drawBoxes(dob, 390, 1260, 8, 65, 55);
 
   // Blood group
-  write(member.bloodGroup, 405, 1100, 26);
+  text("BLOOD GROUP:", 90, 1380, 25, true);
 
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(390, 1350, 220, 65);
 
-  // NIN: 11 boxes
+  centerText(
+    member.bloodGroup || "",
+    500,
+    1383,
+    28,
+    "#111111",
+    true
+  );
 
-  const nin = String(member.nin || "")
-    .replace(/\D/g, "")
-    .slice(0, 11);
+  // NIN number
+  text("NIN NUMBER:", 90, 1510, 25, true);
 
-  ctx.font = `${24 * sy}px Georgia, serif`;
+  drawBoxes(member.nin, 390, 1480, 11, 55, 55);
 
-  ctx.textAlign = "center";
+  // Footer
+  centerText(
+    "BIDA DIVISION",
+    600,
+    1540,
+    22,
+    "#173b63",
+    true
+  );
 
-  nin.split("").forEach((digit, index) => {
+  // Download
+  const safeId = String(member.idCardNo || "member")
+    .replace(/[^a-z0-9_-]/gi, "_");
+
+  const link = document.createElement("a");
+
+  link.download = `JIBWIS-ID-Form-${safeId}.png`;
+
+  link.href = canvas.toDataURL("image/png");
+
+  link.click();
+
+  }
+// ======================================
+// 15. EXPORT PROFESSIONALLY GENERATED ID FORM
+// ======================================
+
+async function exportForm(member) {
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 1200;
+  canvas.height = 1600;
+
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) {
+    throw new Error("Could not create export canvas.");
+  }
+
+  // Background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 1200, 1600);
+
+  // Outer border
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(25, 25, 1150, 1550);
+
+  ctx.strokeStyle = "#c6a45c";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, 1124, 1524);
+
+  // Text helper
+  function text(value, x, y, size = 27, bold = false) {
+
+    ctx.font = `${bold ? "bold" : "normal"} ${size}px Arial`;
+
+    ctx.fillStyle = "#172b42";
+
+    ctx.textAlign = "left";
+
+    ctx.textBaseline = "middle";
 
     ctx.fillText(
-      digit,
-      (397 + index * 38) * sx,
-      1168 * sy
+      String(value || ""),
+      x,
+      y,
+      650
     );
+  }
 
-  });
+  // Centered text
+  function centerText(value, x, y, size, color, bold = false) {
 
+    ctx.font = `${bold ? "bold" : "normal"} ${size}px Arial`;
 
-  // Voters card number
-  write(member.votersCard || "—", 510, 1238, 22);
+    ctx.fillStyle = color;
 
+    ctx.textAlign = "center";
 
-  // Download PNG
+    ctx.textBaseline = "middle";
 
+    ctx.fillText(String(value), x, y);
+  }
+
+  // Header
+  centerText(
+    "FAG OF JIBWIS",
+    600,
+    105,
+    64,
+    "#173b63",
+    true
+  );
+
+  centerText(
+    "NATIONAL ID CARD FORM",
+    600,
+    165,
+    34,
+    "#a17b35",
+    true
+  );
+
+  ctx.strokeStyle = "#c6a45c";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(100, 215);
+  ctx.lineTo(1100, 215);
+  ctx.stroke();
+
+  // Passport placeholder
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(75, 260, 245, 290);
+
+  centerText(
+    "PASSPORT",
+    197,
+    390,
+    27,
+    "#173b63",
+    true
+  );
+
+  // Form numbers
+  text("FORM NO.", 390, 285, 27, true);
+  text(member.formNo, 600, 285, 29);
+
+  text("ID CARD NO.", 390, 365, 27, true);
+  text(member.idCardNo, 600, 365, 29);
+
+  // Separator
+  ctx.strokeStyle = "#d6dce3";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(75, 590);
+  ctx.lineTo(1125, 590);
+  ctx.stroke();
+
+  // Field helper
+  function field(label, value, y) {
+
+    text(label, 90, y, 25, true);
+
+    ctx.strokeStyle = "#8c9aaa";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(380, y + 27);
+    ctx.lineTo(1100, y + 27);
+    ctx.stroke();
+
+    ctx.font = "normal 26px Arial";
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+      String(value || ""),
+      390,
+      y,
+      690
+    );
+  }
+
+  // Member information
+  field("FULL NAME:", member.fullName, 640);
+
+  field("RANK:", member.rank, 720);
+
+  field("DETACHMENT:", member.detachment, 800);
+
+  field("DIVISION:", member.division, 880);
+
+  field("STATE:", member.state, 960);
+
+  field("NATIONALITY:", member.nationality, 1040);
+
+  field("OCCUPATION:", member.occupation, 1200);
+
+  field("VOTERS CARD NO.:", member.votersCard, 1460);
+
+  // Phone number
+  text("PHONE NUMBER:", 90, 1120, 25, true);
+
+  function drawBoxes(value, x, y, count, boxWidth, boxHeight) {
+
+    const digits = String(value || "")
+      .replace(/\D/g, "")
+      .slice(0, count);
+
+    ctx.strokeStyle = "#173b63";
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < count; i++) {
+
+      const bx = x + i * boxWidth;
+
+      ctx.strokeRect(bx, y, boxWidth, boxHeight);
+
+      if (digits[i]) {
+
+        centerText(
+          digits[i],
+          bx + boxWidth / 2,
+          y + boxHeight / 2,
+          24,
+          "#111111"
+        );
+
+      }
+
+    }
+
+  }
+
+  drawBoxes(member.phone, 390, 1085, 11, 55, 55);
+
+  // Date of birth
+  text("DATE OF BIRTH:", 90, 1290, 25, true);
+
+  const parts = String(member.dob || "").split("-");
+
+  const dob = parts.length === 3
+    ? parts[2] + parts[1] + parts[0]
+    : "";
+
+  drawBoxes(dob, 390, 1260, 8, 65, 55);
+
+  // Blood group
+  text("BLOOD GROUP:", 90, 1380, 25, true);
+
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(390, 1350, 220, 65);
+
+  centerText(
+    member.bloodGroup || "",
+    500,
+    1383,
+    28,
+    "#111111",
+    true
+  );
+
+  // NIN number
+  text("NIN NUMBER:", 90, 1510, 25, true);
+
+  drawBoxes(member.nin, 390, 1480, 11, 55, 55);
+
+  // Footer
+  centerText(
+    "BIDA DIVISION",
+    600,
+    1540,
+    22,
+    "#173b63",
+    true
+  );
+
+  // Download
+  const safeId = String(member.idCardNo || "member")
+    .replace(/[^a-z0-9_-]/gi, "_");
+
+  const link = document.createElement("a");
+
+  link.download = `JIBWIS-ID-Form-${safeId}.png`;
+
+  link.href = canvas.toDataURL("image/png");
+
+  link.click();
+
+      }
+// ======================================
+// 15. EXPORT PROFESSIONALLY GENERATED ID FORM
+// ======================================
+
+async function exportForm(member) {
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 1200;
+  canvas.height = 1600;
+
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) {
+    throw new Error("Could not create export canvas.");
+  }
+
+  // Background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 1200, 1600);
+
+  // Outer border
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(25, 25, 1150, 1550);
+
+  ctx.strokeStyle = "#c6a45c";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, 1124, 1524);
+
+  // Text helper
+  function text(value, x, y, size = 27, bold = false) {
+
+    ctx.font = `${bold ? "bold" : "normal"} ${size}px Arial`;
+
+    ctx.fillStyle = "#172b42";
+
+    ctx.textAlign = "left";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+      String(value || ""),
+      x,
+      y,
+      650
+    );
+  }
+
+  // Centered text
+  function centerText(value, x, y, size, color, bold = false) {
+
+    ctx.font = `${bold ? "bold" : "normal"} ${size}px Arial`;
+
+    ctx.fillStyle = color;
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(String(value), x, y);
+  }
+
+  // Header
+  centerText(
+    "FAG OF JIBWIS",
+    600,
+    105,
+    64,
+    "#173b63",
+    true
+  );
+
+  centerText(
+    "NATIONAL ID CARD FORM",
+    600,
+    165,
+    34,
+    "#a17b35",
+    true
+  );
+
+  ctx.strokeStyle = "#c6a45c";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(100, 215);
+  ctx.lineTo(1100, 215);
+  ctx.stroke();
+
+  // Passport placeholder
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(75, 260, 245, 290);
+
+  centerText(
+    "PASSPORT",
+    197,
+    390,
+    27,
+    "#173b63",
+    true
+  );
+
+  // Form numbers
+  text("FORM NO.", 390, 285, 27, true);
+  text(member.formNo, 600, 285, 29);
+
+  text("ID CARD NO.", 390, 365, 27, true);
+  text(member.idCardNo, 600, 365, 29);
+
+  // Separator
+  ctx.strokeStyle = "#d6dce3";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(75, 590);
+  ctx.lineTo(1125, 590);
+  ctx.stroke();
+
+  // Field helper
+  function field(label, value, y) {
+
+    text(label, 90, y, 25, true);
+
+    ctx.strokeStyle = "#8c9aaa";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(380, y + 27);
+    ctx.lineTo(1100, y + 27);
+    ctx.stroke();
+
+    ctx.font = "normal 26px Arial";
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(
+      String(value || ""),
+      390,
+      y,
+      690
+    );
+  }
+
+  // Member information
+  field("FULL NAME:", member.fullName, 640);
+
+  field("RANK:", member.rank, 720);
+
+  field("DETACHMENT:", member.detachment, 800);
+
+  field("DIVISION:", member.division, 880);
+
+  field("STATE:", member.state, 960);
+
+  field("NATIONALITY:", member.nationality, 1040);
+
+  field("OCCUPATION:", member.occupation, 1200);
+
+  field("VOTERS CARD NO.:", member.votersCard, 1460);
+
+  // Phone number
+  text("PHONE NUMBER:", 90, 1120, 25, true);
+
+  function drawBoxes(value, x, y, count, boxWidth, boxHeight) {
+
+    const digits = String(value || "")
+      .replace(/\D/g, "")
+      .slice(0, count);
+
+    ctx.strokeStyle = "#173b63";
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < count; i++) {
+
+      const bx = x + i * boxWidth;
+
+      ctx.strokeRect(bx, y, boxWidth, boxHeight);
+
+      if (digits[i]) {
+
+        centerText(
+          digits[i],
+          bx + boxWidth / 2,
+          y + boxHeight / 2,
+          24,
+          "#111111"
+        );
+
+      }
+
+    }
+
+  }
+
+  drawBoxes(member.phone, 390, 1085, 11, 55, 55);
+
+  // Date of birth
+  text("DATE OF BIRTH:", 90, 1290, 25, true);
+
+  const parts = String(member.dob || "").split("-");
+
+  const dob = parts.length === 3
+    ? parts[2] + parts[1] + parts[0]
+    : "";
+
+  drawBoxes(dob, 390, 1260, 8, 65, 55);
+
+  // Blood group
+  text("BLOOD GROUP:", 90, 1380, 25, true);
+
+  ctx.strokeStyle = "#173b63";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(390, 1350, 220, 65);
+
+  centerText(
+    member.bloodGroup || "",
+    500,
+    1383,
+    28,
+    "#111111",
+    true
+  );
+
+  // NIN number
+  text("NIN NUMBER:", 90, 1510, 25, true);
+
+  drawBoxes(member.nin, 390, 1480, 11, 55, 55);
+
+  // Footer
+  centerText(
+    "BIDA DIVISION",
+    600,
+    1540,
+    22,
+    "#173b63",
+    true
+  );
+
+  // Download
   const safeId = String(member.idCardNo || "member")
     .replace(/[^a-z0-9_-]/gi, "_");
 
@@ -841,8 +1432,6 @@ async function exportForm(member) {
   link.click();
 
 }
-
-
 // ======================================
 // END OF FAG ID FORM MANAGER
 // ======================================
